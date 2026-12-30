@@ -141,7 +141,7 @@ class MainActivity : AppCompatActivity() {
         val spacer = View(this)
         topRow.addView(spacer, LinearLayout.LayoutParams(0, dp(1), 1f))
 
-        tvBest = label("أحسن: 0", 13, C_MUTED, regular())
+        tvBest = label("أحسن 0", 13, C_MUTED, regular())
         tvBest.contentDescription = "أحسن نتيجة"
         topRow.addView(tvBest, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
@@ -152,22 +152,22 @@ class MainActivity : AppCompatActivity() {
         column.addView(tvScore, scoreParams)
         tvScore.contentDescription = "النقاط"
 
+        val spacerA = View(this)
+        column.addView(spacerA, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
         tvHint = label("", 15, C_TEXT, regular())
         tvHint.gravity = Gravity.CENTER
         tvHint.background = card(C_CARD, C_STROKE, 18)
         tvHint.setPadding(dp(16), dp(14), dp(16), dp(14))
-        val hintParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        hintParams.topMargin = dp(18)
-        column.addView(tvHint, hintParams)
+        column.addView(tvHint, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         tvHint.contentDescription = "تلميح الكلمة"
-
-        val spacerA = View(this)
-        column.addView(spacerA, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         slotsRow = LinearLayout(this)
         slotsRow.orientation = LinearLayout.HORIZONTAL
         slotsRow.gravity = Gravity.CENTER
-        column.addView(slotsRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val slotsParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        slotsParams.topMargin = dp(18)
+        column.addView(slotsRow, slotsParams)
 
         tilesBox = LinearLayout(this)
         tilesBox.orientation = LinearLayout.VERTICAL
@@ -211,11 +211,12 @@ class MainActivity : AppCompatActivity() {
         skipParams.marginStart = dp(10)
         buttons.addView(btnSkip, skipParams)
 
-        tvFeedback = label("", 64, C_GREEN, bold())
+        tvFeedback = label("", 40, C_GREEN, bold())
         tvFeedback.gravity = Gravity.CENTER
+        tvFeedback.setPadding(dp(30), dp(10), dp(30), dp(10))
         tvFeedback.visibility = View.INVISIBLE
         tvFeedback.contentDescription = "النتيجة"
-        root.addView(tvFeedback, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        root.addView(tvFeedback, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
 
         setContentView(root)
 
@@ -234,7 +235,7 @@ class MainActivity : AppCompatActivity() {
         tvLevel.text = "المستوى ${index + 1}"
         tvHint.text = level.hint
         tvScore.text = "$score نقطة"
-        tvBest.text = "أحسن: $best"
+        tvBest.text = "أحسن $best"
 
         tileLetters.clear()
         tileUsed.clear()
@@ -410,7 +411,7 @@ class MainActivity : AppCompatActivity() {
         tvScore.text = "$score نقطة"
         if (score > best) {
             best = score
-            tvBest.text = "أحسن: $best"
+            tvBest.text = "أحسن $best"
         }
         savePrefs()
         btnHint.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
@@ -429,7 +430,7 @@ class MainActivity : AppCompatActivity() {
         score += points
         if (score > best) best = score
         tvScore.text = "$score نقطة"
-        tvBest.text = "أحسن: $best"
+        tvBest.text = "أحسن $best"
         savePrefs()
         showFeedback("صح", C_GREEN)
         slotsRow.performHapticFeedback(
@@ -472,7 +473,16 @@ class MainActivity : AppCompatActivity() {
     private fun showFeedback(text: String, color: Int) {
         tvFeedback.text = text
         tvFeedback.setTextColor(color)
+        tvFeedback.background = card(C_CARD, color, 24)
         tvFeedback.visibility = View.VISIBLE
+        tvFeedback.post {
+            val parent = tvFeedback.parent as? View
+            if (parent != null) {
+                val restingTop = (parent.height - tvFeedback.height) / 2f
+                val wantedTop = (slotsRow.top - dp(20) - tvFeedback.height).toFloat()
+                tvFeedback.translationY = wantedTop - restingTop
+            }
+        }
         tvFeedback.alpha = 0f
         tvFeedback.scaleX = 0.3f
         tvFeedback.scaleY = 0.3f
@@ -485,6 +495,7 @@ class MainActivity : AppCompatActivity() {
     private fun hideFeedback() {
         tvFeedback.animate().alpha(0f).setDuration(180).withEndAction {
             tvFeedback.visibility = View.INVISIBLE
+            tvFeedback.translationY = 0f
         }.start()
     }
 }
