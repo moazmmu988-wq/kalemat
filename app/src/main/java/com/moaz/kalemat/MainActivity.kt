@@ -14,6 +14,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import kotlin.random.Random
 
 class MainActivity : AppCompatActivity() {
@@ -57,6 +60,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
         loadPrefs()
         buildUi()
@@ -111,6 +115,11 @@ class MainActivity : AppCompatActivity() {
         column.orientation = LinearLayout.VERTICAL
         column.setPadding(dp(20), dp(24), dp(20), dp(20))
         root.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        ViewCompat.setOnApplyWindowInsetsListener(column) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(dp(20) + bars.left, dp(24) + bars.top, dp(20) + bars.right, dp(20) + bars.bottom)
+            insets
+        }
 
         val topRow = LinearLayout(this)
         topRow.orientation = LinearLayout.HORIZONTAL
@@ -146,19 +155,22 @@ class MainActivity : AppCompatActivity() {
         column.addView(tvHint, hintParams)
         tvHint.contentDescription = "تلميح الكلمة"
 
+        val spacerA = View(this)
+        column.addView(spacerA, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
         slotsRow = LinearLayout(this)
         slotsRow.orientation = LinearLayout.HORIZONTAL
         slotsRow.gravity = Gravity.CENTER
-        val slotsParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        slotsParams.topMargin = dp(26)
-        column.addView(slotsRow, slotsParams)
-
-        val gap = View(this)
-        column.addView(gap, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        column.addView(slotsRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         tilesBox = LinearLayout(this)
         tilesBox.orientation = LinearLayout.VERTICAL
-        column.addView(tilesBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val tilesParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        tilesParams.topMargin = dp(22)
+        column.addView(tilesBox, tilesParams)
+
+        val spacerB = View(this)
+        column.addView(spacerB, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         val buttons = LinearLayout(this)
         buttons.orientation = LinearLayout.HORIZONTAL
@@ -167,7 +179,7 @@ class MainActivity : AppCompatActivity() {
         buttonsParams.topMargin = dp(18)
         column.addView(buttons, buttonsParams)
 
-        btnHint = label("تلميح  −15", 14, C_BG, bold())
+        btnHint = label("تلميح  \u2066-15\u2069", 14, C_BG, bold())
         btnHint.gravity = Gravity.CENTER
         btnHint.background = card(C_GOLD, C_GOLD, 16)
         btnHint.setPadding(0, dp(13), 0, dp(13))
@@ -245,7 +257,7 @@ class MainActivity : AppCompatActivity() {
 
         for (tileIndex in 0 until word.length) {
             val letter = tileLetters[tileIndex]
-            val tile = label(letter.toString(), 30, C_TEXT, bold())
+            val tile = label(letter.toString(), 32, C_TEXT, bold())
             tile.gravity = Gravity.CENTER
             tile.background = card(C_CARD, C_STROKE, 18)
             tile.contentDescription = "حرف:$letter:$tileIndex"
@@ -267,7 +279,7 @@ class MainActivity : AppCompatActivity() {
             tilesBox.addView(row, rowParams)
             val slice = order.subList(r * perRow, minOf((r + 1) * perRow, order.size))
             for (tileIndex in slice) {
-                val lp = LinearLayout.LayoutParams(0, dp(66), 1f)
+                val lp = LinearLayout.LayoutParams(0, dp(72), 1f)
                 lp.marginStart = dp(5)
                 lp.marginEnd = dp(5)
                 row.addView(tileViews[tileIndex], lp)
@@ -275,7 +287,7 @@ class MainActivity : AppCompatActivity() {
             if (rowCount > 1) {
                 repeat(perRow - slice.size) {
                     val filler = View(this)
-                    val lp = LinearLayout.LayoutParams(0, dp(66), 1f)
+                    val lp = LinearLayout.LayoutParams(0, dp(72), 1f)
                     lp.marginStart = dp(5)
                     lp.marginEnd = dp(5)
                     row.addView(filler, lp)

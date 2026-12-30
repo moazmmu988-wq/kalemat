@@ -33,13 +33,13 @@ class WordGameTest {
     private fun levelNumber(): Int {
         val chip = device.wait(Until.findObject(By.desc("المستوى الحالي")), 8000)
         assertNotNull("level chip not found", chip)
-        return chip.text.replace(Regex("[^0-9]"), "").toInt()
+        return (chip.text ?: "").replace(Regex("[^0-9]"), "").toInt()
     }
 
     private fun scoreValue(): Int {
         val s = device.wait(Until.findObject(By.desc("النقاط")), 5000)
         assertNotNull("score view not found", s)
-        return s.text.replace(Regex("[^0-9]"), "").toInt()
+        return (s.text ?: "").replace(Regex("[^0-9]"), "").toInt()
     }
 
     private fun feedbackText(timeoutMs: Long = 2500): String? {
@@ -97,7 +97,7 @@ class WordGameTest {
         Thread.sleep(700)
         val after = scoreValue()
         assertEquals("hint should cost 15 points", maxOf(0, before - 15), after)
-        val filled = device.findObjects(By.descStartsWith("خانة:")).count { it.text.isNotEmpty() }
+        val filled = device.findObjects(By.descStartsWith("خانة:")).count { !it.text.isNullOrEmpty() }
         assertTrue("hint should fill one slot", filled >= 1)
         shot("05-hint-used.png")
 
@@ -116,7 +116,7 @@ class WordGameTest {
         assertEquals("skip should move to the next level", lvlBeforeSkip + 1, lvlAfterSkip)
 
         // hand the best score to the persistence test
-        val bestText = device.findObject(By.desc("أحسن نتيجة")).text
+        val bestText = device.findObject(By.desc("أحسن نتيجة")).text ?: "0"
         val best = bestText.replace(Regex("[^0-9]"), "").toInt()
         val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "shots")
         dir.mkdirs()
