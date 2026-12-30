@@ -117,7 +117,13 @@ class MainActivity : AppCompatActivity() {
         root.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         ViewCompat.setOnApplyWindowInsetsListener(column) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(dp(20) + bars.left, dp(24) + bars.top, dp(20) + bars.right, dp(20) + bars.bottom)
+            val l = dp(20) + bars.left
+            val t = dp(24) + bars.top
+            val r = dp(20) + bars.right
+            val b = dp(20) + bars.bottom
+            if (v.paddingLeft != l || v.paddingTop != t || v.paddingRight != r || v.paddingBottom != b) {
+                v.setPadding(l, t, r, b)
+            }
             insets
         }
 
