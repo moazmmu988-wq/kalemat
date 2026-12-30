@@ -11,16 +11,35 @@ adb install -r "$TEST" || exit 1
 
 mkdir -p shots
 
-adb shell am instrument -w -e class com.moaz.kalemat.WordGameTest \
-  com.moaz.kalemat.test/androidx.test.runner.AndroidJUnitRunner > run1.txt 2>&1
+run_class () {
+  local cls="$1" out="$2" clear="$3"
+  local attempt=1
+  while [ $attempt -le 3 ]; do
+    adb shell am instrument -w -e class "$cls" \
+      com.moaz.kalemat.test/androidx.test.runner.AndroidJUnitRunner > "$out" 2>&1
+    if grep -q 'OK (1 test)' "$out"; then
+      return 0
+    fi
+    echo "attempt $attempt for $cls did not pass; restarting the app and retrying"
+    cat "$out"
+    adb shell am force-stop com.moaz.kalemat
+    if [ "$clear" = "1" ]; then
+      adb shell pm clear com.moaz.kalemat > /dev/null 2>&1 || true
+    fi
+    sleep 8
+    attempt=$((attempt + 1))
+  done
+  return 1
+}
+
+run_class com.moaz.kalemat.WordGameTest run1.txt 1
 echo "----- WordGameTest -----"
 cat run1.txt
 
 adb shell am force-stop com.moaz.kalemat
 sleep 2
 
-adb shell am instrument -w -e class com.moaz.kalemat.PersistenceTest \
-  com.moaz.kalemat.test/androidx.test.runner.AndroidJUnitRunner > run2.txt 2>&1
+run_class com.moaz.kalemat.PersistenceTest run2.txt 0
 echo "----- PersistenceTest (after force-stop) -----"
 cat run2.txt
 

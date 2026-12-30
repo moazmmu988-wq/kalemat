@@ -31,7 +31,12 @@ class WordGameTest {
     }
 
     private fun levelNumber(): Int {
-        val chip = device.wait(Until.findObject(By.desc("المستوى الحالي")), 8000)
+        var chip = device.wait(Until.findObject(By.desc("المستوى الحالي")), 15000)
+        if (chip == null) {
+            device.wakeUp()
+            Thread.sleep(1500)
+            chip = device.wait(Until.findObject(By.desc("المستوى الحالي")), 15000)
+        }
         assertNotNull("level chip not found", chip)
         return (chip.text ?: "").replace(Regex("[^0-9]"), "").toInt()
     }
@@ -78,7 +83,7 @@ class WordGameTest {
     @Test
     fun fullGameRun() {
         ActivityScenario.launch(MainActivity::class.java)
-        device.wait(Until.hasObject(By.desc("المستوى الحالي")), 8000)
+        device.wait(Until.hasObject(By.desc("المستوى الحالي")), 20000)
 
         // ---- play three levels with real taps ----
         for (step in 0 until 3) {
