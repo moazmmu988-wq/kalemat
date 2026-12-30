@@ -8,7 +8,7 @@ data class Level(val word: String, val hint: String)
  * Ordered shortest to longest, which is also the difficulty order.
  */
 object Words {
-    val LEVELS: List<Level> = listOf(
+    private val RAW: List<Level> = listOf(
         Level("قلم", "بتمسك بيه وتكتب"),
         Level("باب", "بتدخل منه البيت"),
         Level("شمس", "بتطلع في الصبح"),
@@ -20,7 +20,7 @@ object Words {
         Level("فيل", "حيوان كبير جدا وله خرطوم"),
         Level("أسد", "ملك الغابة"),
         Level("نجم", "بيلمع في السما"),
-        Level("طير", "بيطير في السما"),
+        Level("طير", "بيفضل في السما وبينقّن"),
         Level("شاي", "مشروب سخن"),
         Level("لبن", "أبيض وبيتشرب الصبح"),
         Level("خبز", "بتاكله مع كل حاجة"),
@@ -43,7 +43,7 @@ object Words {
         Level("سمكة", "بتعيش في المية"),
         Level("أرنب", "بيحب الجزر"),
         Level("حصان", "بيجري بسرعة"),
-        Level("عجلة", "لها أربع عجلات وبتتحرك"),
+        Level("عجلة", "بتمشي بالبنزين على أربع كاوتشات"),
         Level("عصير", "بتشربه في الصيف"),
         Level("مكتب", "بتذاكر عليه"),
         Level("كرسي", "بتقعد عليه"),
@@ -55,7 +55,7 @@ object Words {
         Level("مركب", "بتمشي في البحر"),
         Level("طريق", "بتمشي عليه"),
         Level("مدرسة", "بتروحها الصبح"),
-        Level("عربية", "بتركبها في الشارع"),
+        Level("عربية", "بتركبها وبتوصلك مشاويرك"),
         Level("مفتاح", "بتفتح بيه الباب"),
         Level("عصفور", "طير صغير بيغني"),
         Level("كتكوت", "فرخ صغير أصفر"),
@@ -95,4 +95,7 @@ object Words {
         Level("كوتشينة", "بتلعب بيها"),
         Level("مهرجان", "احتفال كبير")
     )
+
+    /** Shortest first, so every level is a little longer than the one before. */
+    val LEVELS: List<Level> = RAW.sortedBy { it.word.length }
 }

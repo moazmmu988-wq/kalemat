@@ -47,6 +47,17 @@ class WordGameTest {
         return obj?.text
     }
 
+    private fun assertTilesMatch(word: String) {
+        val letters = device.findObjects(By.descStartsWith("حرف:"))
+            .mapNotNull { it.contentDescription?.split(":")?.getOrNull(1) }
+        assertEquals("the board must show one tile per letter", word.length, letters.size)
+        assertEquals(
+            "the tiles must be exactly the letters of the answer",
+            word.map { it.toString() }.sorted(),
+            letters.sorted()
+        )
+    }
+
     private fun tapTiles(word: String) {
         val used = HashSet<Int>()
         for (ch in word) {
@@ -72,6 +83,7 @@ class WordGameTest {
         for (step in 0 until 3) {
             val lvl = levelNumber()
             val word = Words.LEVELS[(lvl - 1) % Words.LEVELS.size].word
+            assertTilesMatch(word)
             shot("0${step + 1}-level-$lvl-start.png")
             tapTiles(word)
             val fb = feedbackText()
