@@ -231,7 +231,7 @@ class MainActivity : AppCompatActivity() {
         for (i in 0 until word.length) {
             slotLetters.add(null)
             slotLocked.add(false)
-            val slot = label("", 26, C_TEXT, bold())
+            val slot = label("", if (word.length >= 6) 22 else 26, C_TEXT, bold())
             slot.gravity = Gravity.CENTER
             slot.background = card(C_CARD, C_STROKE, 14)
             slot.contentDescription = "خانة:$i"
@@ -256,20 +256,31 @@ class MainActivity : AppCompatActivity() {
 
         tilesBox.removeAllViews()
         val order = shuffledOrder()
-        var row: LinearLayout? = null
-        for ((pos, tileIndex) in order.withIndex()) {
-            if (pos % 4 == 0) {
-                row = LinearLayout(this)
-                row.orientation = LinearLayout.HORIZONTAL
-                row.gravity = Gravity.CENTER
-                val rowParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                rowParams.topMargin = dp(10)
-                tilesBox.addView(row, rowParams)
+        val perRow = 4
+        val rowCount = (order.size + perRow - 1) / perRow
+        for (r in 0 until rowCount) {
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER
+            val rowParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            rowParams.topMargin = dp(10)
+            tilesBox.addView(row, rowParams)
+            val slice = order.subList(r * perRow, minOf((r + 1) * perRow, order.size))
+            for (tileIndex in slice) {
+                val lp = LinearLayout.LayoutParams(0, dp(66), 1f)
+                lp.marginStart = dp(5)
+                lp.marginEnd = dp(5)
+                row.addView(tileViews[tileIndex], lp)
             }
-            val lp = LinearLayout.LayoutParams(0, dp(66), 1f)
-            lp.marginStart = dp(5)
-            lp.marginEnd = dp(5)
-            row!!.addView(tileViews[tileIndex], lp)
+            if (rowCount > 1) {
+                repeat(perRow - slice.size) {
+                    val filler = View(this)
+                    val lp = LinearLayout.LayoutParams(0, dp(66), 1f)
+                    lp.marginStart = dp(5)
+                    lp.marginEnd = dp(5)
+                    row.addView(filler, lp)
+                }
+            }
         }
     }
 

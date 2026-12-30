@@ -32,13 +32,11 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: apks
           path: out
-      - name: Locate APKs
-        run: |
-          find out -name '*.apk' -exec ls -l {} \;
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -53,25 +51,7 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            set -x
-            APP=$(find out -name 'app-debug.apk' | head -1)
-            TEST=$(find out -name 'app-debug-androidTest.apk' | head -1)
-            adb install -r "$APP"
-            adb install -r "$TEST"
-            mkdir -p shots
-            adb shell am instrument -w -e class com.moaz.kalemat.WordGameTest com.moaz.kalemat.test/androidx.test.runner.AndroidJUnitRunner > run1.txt 2>&1 || true
-            cat run1.txt
-            adb shell am force-stop com.moaz.kalemat
-            sleep 2
-            adb shell am instrument -w -e class com.moaz.kalemat.PersistenceTest com.moaz.kalemat.test/androidx.test.runner.AndroidJUnitRunner > run2.txt 2>&1 || true
-            cat run2.txt
-            adb pull /sdcard/Android/data/com.moaz.kalemat/files/shots ./shots || true
-            adb logcat -d > logcat.txt || true
-            grep -c 'OK (1 test)' run1.txt
-            grep -c 'OK (1 test)' run2.txt
-            if grep -E 'FATAL EXCEPTION|ANR in com.moaz.kalemat' logcat.txt; then echo "CRASH IN LOGCAT"; exit 1; fi
-            ls -l shots
+          script: bash ci/run-emulator-tests.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
