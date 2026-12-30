@@ -50,6 +50,7 @@ class WordGameTest {
     private fun assertTilesMatch(word: String) {
         val letters = device.findObjects(By.descStartsWith("حرف:"))
             .mapNotNull { it.contentDescription?.split(":")?.getOrNull(1) }
+        println("BOARD word=$word tiles=${letters.joinToString("")} count=${letters.size}")
         assertEquals("the board must show one tile per letter", word.length, letters.size)
         assertEquals(
             "the tiles must be exactly the letters of the answer",
@@ -96,6 +97,7 @@ class WordGameTest {
         // ---- a wrong order must be rejected ----
         val lvl = levelNumber()
         val word = Words.LEVELS[(lvl - 1) % Words.LEVELS.size].word
+        assertTilesMatch(word)
         var wrong = word.reversed()
         if (wrong == word) wrong = word.substring(1) + word[0]
         tapTiles(wrong)
